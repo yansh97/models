@@ -656,13 +656,13 @@
         "currency": "USD",
         "standard": {
           "input": {
-            "_": 2000
+            "_": 4000
           },
           "output": {
-            "_": 10000
+            "_": 20000
           },
           "cache_read": {
-            "_": 100
+            "_": 200
           },
           "cache_write": {}
         }
@@ -688,13 +688,13 @@
         "currency": "USD",
         "standard": {
           "input": {
-            "_": 2000
+            "_": 4000
           },
           "output": {
-            "_": 10000
+            "_": 20000
           },
           "cache_read": {
-            "_": 100
+            "_": 200
           },
           "cache_write": {}
         }
