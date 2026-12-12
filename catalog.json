@@ -1,12 +1,14 @@
 {
   "models": {
-    "gpt-6.2-astra": {
-      "id": "gpt-6.2-astra",
-      "label": "GPT 6.2 Astra",
+    "gpt-6.3-astra": {
+      "id": "gpt-6.3-astra",
+      "label": "GPT 6.3 Astra",
       "window": 1000000,
       "modalities": [
         "text",
-        "image"
+        "image",
+        "audio",
+        "video"
       ],
       "efforts": [
         "low",
