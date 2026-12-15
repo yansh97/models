@@ -10,6 +10,10 @@
       "type": "object",
       "additionalProperties": {
         "$ref": "#/$defs/Model"
+      },
+      "propertyNames": {
+        "minLength": 1,
+        "pattern": "^[^A-Z]*$"
       }
     }
   },
@@ -30,17 +34,19 @@
           "title": "模型 ID",
           "description": "模型 ID 必须与 models 中的键相同，字母一律小写。",
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[^A-Z]*$"
         },
         "label": {
           "title": "展示名称",
           "description": "采用官方展示名称，须保留品牌名称的大小写，并将连字符（-）换成空格。",
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[^-]*$"
         },
         "window": {
           "title": "上下文窗口",
-          "description": "目录按 K 或 M 记录上下文窗口的近似 Token 数，再按十进制换成正整数。例如，按二进制换算的 1,048,576 约为 1.05M，目录按 1M 记为 1000000。纯图像生成模型和上下文窗口未知的模型均填 null。",
+          "description": "上下文窗口的近似 Token 数，按 K、M 十进制换算。纯图像生成模型或窗口未知时填 null。",
           "anyOf": [
             {
               "type": "integer",
@@ -63,15 +69,19 @@
         },
         "efforts": {
           "title": "可调档位",
-          "description": "文本模型的推理强度或图像生成模型的图像质量。须用非空数组列出供应商支持的可调档位。使用 auto 等自动选项时，服务会自行选档，因此数组不列这些选项。档位固定或不适用时填 null。",
+          "description": "可调的推理强度或图像质量，排除 auto 等自动选项。档位固定或不适用时填 null。",
           "anyOf": [
             {
               "type": "array",
               "items": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "not": {
+                  "const": "auto"
+                }
               },
-              "uniqueItems": true
+              "uniqueItems": true,
+              "minItems": 1
             },
             {
               "type": "null"
@@ -87,7 +97,7 @@
     },
     "Price": {
       "title": "模型价格",
-      "description": "每条价格记录包括计价币种和标准档，也可以包括长上下文扩展档。",
+      "description": "包含计价币种、标准档和可选的扩展档。",
       "type": "object",
       "properties": {
         "currency": {
@@ -100,7 +110,7 @@
         },
         "extended": {
           "title": "扩展档",
-          "description": "该字段包含长上下文扩展档的阈值和单价。省略此字段或填 null 时，所有请求都按标准档估算。",
+          "description": "扩展档的阈值和单价。省略或填 null 时只使用标准档。",
           "anyOf": [
             {
               "$ref": "#/$defs/ExtendedProfile"
@@ -117,44 +127,28 @@
     },
     "PriceTier": {
       "title": "价格档位",
-      "description": "每个单价都以模态名称或 \"_\" 为键，其中 \"_\" 表示该计费项采用统一单价。目录单价等于官方每百万 Token 的标价乘以 1000。{} 表示该计费项不适用。供应商明确标为免费时，对应单价填 0。如果供应商按请求时段定价，同一档位、模态和计费项只记录各时段中的最高单价。",
+      "description": "普通输入、输出、缓存读取和缓存写入的单价。同一计费项和模态按时段定价时取最高单价。",
       "type": "object",
       "properties": {
         "cache_read": {
           "title": "缓存读取",
           "description": "读取隐式缓存时使用的输入 Token 单价。模型只支持显式缓存读取时须填 {}。",
-          "type": "object",
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 0
-          }
+          "$ref": "#/$defs/UnitPrice"
         },
         "cache_write": {
           "title": "缓存写入",
-          "description": "写入隐式缓存的输入 Token 单价。如果供应商按缓存有效期定价，就取各有效期中的最低单价。模型只支持显式缓存写入时须填 {}。",
-          "type": "object",
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 0
-          }
+          "description": "隐式缓存写入的完整单价。按有效期定价时取最低单价。仅支持显式写入或不单独计费时填 {}。",
+          "$ref": "#/$defs/UnitPrice"
         },
         "input": {
           "title": "普通输入",
           "description": "普通输入单价适用于未单独按缓存读取或写入计费的输入 Token。",
-          "type": "object",
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 0
-          }
+          "$ref": "#/$defs/UnitPrice"
         },
         "output": {
           "title": "输出",
           "description": "模型生成的输出 Token 单价。",
-          "type": "object",
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 0
-          }
+          "$ref": "#/$defs/UnitPrice"
         }
       },
       "required": ["cache_read", "cache_write", "input", "output"],
@@ -167,7 +161,7 @@
       "properties": {
         "threshold": {
           "title": "输入阈值",
-          "description": "这个阈值适用于普通输入、缓存读取和缓存写入的 Token 总数。目录按 K 或 M 记录近似阈值，再按十进制换成整数。例如，官方规定超过 272K 才使用扩展档时，目录仍记为 272000。",
+          "description": "普通输入、缓存读取和缓存写入的 Token 总量阈值，按 K、M 十进制换算。",
           "type": "integer",
           "minimum": 1
         },
@@ -179,6 +173,21 @@
       },
       "required": ["threshold", "tier"],
       "additionalProperties": false
+    },
+    "UnitPrice": {
+      "title": "单价",
+      "description": "每个 Token 的单价，单位为计价币种的十亿分之一。官方每百万 Token 的单价乘以 1000 即为目录单价。统一单价用 _，按模态定价用模态名。{} 表示不适用或不单独计费，0 表示官方明确免费。",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "if": {
+        "required": ["_"]
+      },
+      "then": {
+        "maxProperties": 1
+      }
     }
   }
 }
