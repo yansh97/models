@@ -525,9 +525,9 @@
         }
       }
     },
-    "claude-opus-5-5": {
-      "id": "claude-opus-5-5",
-      "label": "Claude Opus 5.5",
+    "claude-opus-5-6": {
+      "id": "claude-opus-5-6",
+      "label": "Claude Opus 5.6",
       "window": 1000000,
       "modalities": [
         "text",
@@ -558,9 +558,9 @@
         }
       }
     },
-    "claude-sonnet-5-5": {
-      "id": "claude-sonnet-5-5",
-      "label": "Claude Sonnet 5.5",
+    "claude-sonnet-5-6": {
+      "id": "claude-sonnet-5-6",
+      "label": "Claude Sonnet 5.6",
       "window": 1000000,
       "modalities": [
         "text",
@@ -643,7 +643,7 @@
     },
     "gemini-4-carbon": {
       "id": "gemini-4-carbon",
-      "label": "Gemini 4 Carbon",
+      "label": "Gemini Carbon",
       "window": 1000000,
       "modalities": [
         "text",
@@ -673,9 +673,9 @@
         }
       }
     },
-    "gemini-4-hydrogen": {
-      "id": "gemini-4-hydrogen",
-      "label": "Gemini 4 Hydrogen",
+    "gemini-helium": {
+      "id": "gemini-helium",
+      "label": "Gemini Helium",
       "window": 1000000,
       "modalities": [
         "text",
@@ -685,6 +685,7 @@
         "pdf"
       ],
       "efforts": [
+        "minimal",
         "low",
         "medium",
         "high",
@@ -708,7 +709,7 @@
     },
     "gemini-4-neon": {
       "id": "gemini-4-neon",
-      "label": "Gemini 4 Neon",
+      "label": "Gemini Neon",
       "window": 1000000,
       "modalities": [
         "text",
